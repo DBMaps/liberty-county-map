@@ -99,9 +99,12 @@ jobs:
           test "$(git -C control rev-parse HEAD)" = "$REVIEWED_CONTROL_COMMIT"
           test "$(git -C control cat-file -t "$GITHUB_REF")" = tag
           test "$(git -C control rev-parse "$GITHUB_REF^{commit}")" = "$REVIEWED_CONTROL_COMMIT"
-          test "$(git -C control show -s --format=%P HEAD)" = "$APPLICATION_SHA"
+          previous_control=050c7f0a331eb48b91f557bf1bb4e73346028c5a
+          test "$(git -C control show -s --format=%P HEAD)" = "$previous_control"
+          test "$(git -C control show -s --format=%P "$previous_control")" = "$APPLICATION_SHA"
           git -C candidate merge-base --is-ancestor 8cb40f70fc29bcfb441245751b667790b0e9e6b2 "$APPLICATION_SHA"
-          test "$(git -C control diff --name-only --no-renames "$APPLICATION_SHA" HEAD)" = .github/workflows/gridly-apple-build-9.yml
+          expected_paths="$(printf '%s\n' .github/workflows/gridly-apple-build-9.yml tests/apple_acceptance_build_only_test.py tests/arcgis-maintenance/test_apple_maintenance.py tests/build14-native-lifecycle.test.py)"
+          test "$(git -C control diff --name-only --no-renames "$APPLICATION_SHA" HEAD)" = "$expected_paths"
           control_state="$(git -C control status --porcelain --untracked-files=normal)"
           test -z "$control_state"
           test "$(git -C candidate rev-parse HEAD)" = "$APPLICATION_SHA"
@@ -148,6 +151,8 @@ jobs:
           PY
       - name: Install locked dependencies and run bounded native contracts
         working-directory: candidate
+        env:
+          GRIDLY_TEST_APPLICATION_ROOT: ${{ github.workspace }}/candidate
         run: |
           node --import ./tests/arcgis-maintenance/no-network.mjs --test tests/arcgis-maintenance/mac-private-path.test.mjs
           npm ci --ignore-scripts
@@ -156,15 +161,16 @@ jobs:
           node --test tests/native-packaging.test.mjs
           # The three Build 17 application byte pins are replaced by the combined source preflight.
           node --import ./tests/arcgis-maintenance/no-network.mjs --test --test-name-pattern='verified common Build 14|Apple native and continuity|later owner-only' tests/community-loading-production-integration.test.cjs
-          python3 -B - <<'PY'
+          python3 -B - <<'PY' | tee "$RUNNER_TEMP/gridly-offline-apple.json"
           import runpy
           import unittest
 
           unittest.defaultTestLoader.testNamePatterns = [
               "*.AppleMaintenance.*", "*.BuildOnlyControls.*", "*.PortableParityTests.*"
           ]
-          runpy.run_path("tests/arcgis-maintenance/run-python-tests.py", run_name="__main__")
+          runpy.run_path("../control/tests/arcgis-maintenance/run-python-tests.py", run_name="__main__")
           PY
+          python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])) != {"tests":28,"passed":28,"failures":[],"errors":[],"skipped":[]})' "$RUNNER_TEMP/gridly-offline-apple.json"
       - name: Run the real macOS Mach-O signing and parity regression
         working-directory: candidate
         run: |
@@ -173,7 +179,7 @@ jobs:
       - name: Require all 14 compiled Swift compatibility and lifecycle cases
         working-directory: candidate
         run: |
-          python3 -B tests/build14-native-lifecycle.test.py | tee "$RUNNER_TEMP/gridly-swift-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.txt"
+          python3 -B ../control/tests/build14-native-lifecycle.test.py | tee "$RUNNER_TEMP/gridly-swift-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.txt"
           grep -Fxq 'Production Swift lifecycle gate: 14 cases PASS' "$RUNNER_TEMP/gridly-swift-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.txt"
           rm -f "$RUNNER_TEMP/gridly-swift-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.txt"
       - name: Require Apple delivery secrets before staging
