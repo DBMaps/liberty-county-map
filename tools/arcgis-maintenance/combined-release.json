@@ -11,9 +11,9 @@
     "android": "cf5aafb8ca78d1519b6ef6029a893d3f8b996048"
   },
   "sourceSha256": {
-    "consumer-script-manifest.json": "482f3a56e647e5b22e1a0a3df545e7da8a97d00ad44a44a0063efee296ccf8a6",
+    "consumer-script-manifest.json": "0fe162a8a14cd82593000aafba7cfcbaf7daa714bd5cc0641412d0b2d68bdd1c",
     "css/styles.css": "681f1d66815f03f3750f616ec81efc0c863a5f3dfd251f286ea1cd0356de9bce",
     "index.html": "b15b528e407ddd0b2f96c646fb8624e72f5f0980b1adb6564321bc2f65fc411c",
-    "js/app.js": "ef44e17dc5ca13538ab43dd596f07c2df2c8ec594ca6cf11e62b6a4ed15af695"
+    "js/app.js": "1fea90292cd82472effbc4dc4e7d2e6b34628f83f801dc0f06783ad4fe63cec5"
   }
 }

@@ -51,14 +51,14 @@ def approved_recovery_source(legacy, maintenance_profile=None):
     assert maintenance_profile in (None, MAINTENANCE_PROFILE), "MAINTENANCE_PROFILE_INVALID"
     marker = "// BEGIN TESTABLE RECOVERY GATE\n"
     assert legacy.count(marker) == legacy.count(LEGACY_RECOVERY_GATE) == 1, "unexpected Apple14 recovery source"
-    compatibility = RECOVERY_COMPATIBILITY if maintenance_profile is None else RECOVERY_COMPATIBILITY.replace('["14", "16", "17"]', '["14", "16", "17", "18"]')
+    compatibility = RECOVERY_COMPATIBILITY if maintenance_profile is None else RECOVERY_COMPATIBILITY.replace('["14", "16", "17"]', '["14", "16", "17", "18", "19"]')
     return legacy.replace(marker, marker + compatibility).replace(LEGACY_RECOVERY_GATE, RECOVERY_GATE)
 
 
 def validate_recovery_build(source, build_number, maintenance_profile=None):
     if maintenance_profile is not None:
-        expected = RECOVERY_COMPATIBILITY.replace('["14", "16", "17"]', '["14", "16", "17", "18"]')
-        assert maintenance_profile == MAINTENANCE_PROFILE and build_number == "18" and RECOVERY_GATE in source and expected in source, "RECOVERY_BUILD_MISMATCH: exact maintenance18 contract required"
+        expected = RECOVERY_COMPATIBILITY.replace('["14", "16", "17"]', '["14", "16", "17", "18", "19"]')
+        assert maintenance_profile == MAINTENANCE_PROFILE and build_number == "19" and RECOVERY_GATE in source and expected in source, "RECOVERY_BUILD_MISMATCH: exact maintenance18 contract required"
         return
     if build_number == "14" and LEGACY_RECOVERY_GATE in source and "enum GridlyLegacyRecoveryCompatibility" not in source:
         return
@@ -154,7 +154,7 @@ def validate_entitlements(entitlements):
 def expected_app_identity(build_number="14", marketing_version="1.0.0", maintenance_profile=None):
     assert isinstance(build_number, str) and re.fullmatch(r"[1-9][0-9]*", build_number), "invalid build number"
     if maintenance_profile is not None:
-        assert maintenance_profile == MAINTENANCE_PROFILE and build_number == "18" and marketing_version == "1.0.2", "unreviewed maintenance identity"
+        assert maintenance_profile == MAINTENANCE_PROFILE and build_number == "19" and marketing_version == "1.0.2", "unreviewed maintenance identity"
     else:
         assert marketing_version == "1.0.0" or (marketing_version == "1.0.1" and build_number in ("16", "17")), "unreviewed marketing version/build"
     return {"CFBundleShortVersionString": marketing_version, "CFBundleVersion": build_number,

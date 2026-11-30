@@ -5225,6 +5225,44 @@ function gridlyLp0534cInvalidateCurrentStateModels(reason = "immediate-clear-con
   }
 }
 
+function gridlyReconcileAcceptedCrossingMarker(crossing, marker, renderSingle, context) {
+  const id = String(crossing?.id || "");
+  if (context.clustered || context.countyId !== gridlyGetActiveCountyId() || context.countyId !== gridlyCrossingInventoryCountyId
+    || context.revision !== gridlyCrossingInventoryRevision || context.transition !== gridlyActiveCountyTransitionGeneration
+    || crossingMarkers.get(id) !== marker || !crossingLayer.hasLayer(marker)) return false;
+  if (marker.__gridlyV921MarkerSignature === gridlyV921MarkerSignature(crossing, getLatestReportForCrossing(id))) return true;
+  crossingLayer.removeLayer(marker);
+  crossingMarkers.delete(id);
+  // A governed clear becomes ordinary infrastructure immediately.
+  if (showAllCrossingsLayer || isActiveTrainDelayCrossing(crossing)) {
+    renderSingle([crossing], { ignoreClusterHidden: true });
+  }
+  gridlyV921RenderPipelineState.markerReuse.replaced += 1;
+  return crossingMarkers.has(id);
+}
+
+function gridlyPaintAcceptedCrossingClear(crossingId) {
+  crossingRenderReportsVersion += 1;
+  const marker = crossingMarkers.get(String(crossingId));
+  if (!marker?.__gridlyReconcileAcceptedCrossing?.()) scheduleRenderCrossings("report-clear-accepted", { force: true });
+  // Give the updated icon a paint opportunity before synchronous fan-out. A bounded
+  // fallback keeps accepted submissions progressing when native apps suspend
+  // animation frames in the background.
+  return new Promise(resolve => {
+    let frame = 0, remaining = 3, finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (frame) window.cancelAnimationFrame(frame);
+      resolve();
+    };
+    const timer = setTimeout(finish, 120);
+    const next = () => { if (!finished) { if (--remaining === 0) finish(); else frame = window.requestAnimationFrame(next); } };
+    frame = window.requestAnimationFrame(next);
+  });
+}
+
 function gridlyApplyImmediateClearLifecycleConvergence(options = {}) {
   const kind = String(options.kind || "").toLowerCase();
   const clearRow = options.normalizedClearRow || options.clearRow || null;
@@ -50317,6 +50355,8 @@ function gridlySetActiveCountyContext(countyId = GRIDLY_DEFAULT_COUNTY_ID, optio
   if (typeof window !== "undefined") window.GRIDLY_ACTIVE_COUNTY_ID = normalized;
   gridlyPublishValidationIdentity();
   if (previousCountyId !== normalized) {
+    cancelPendingCrossingPopup("active-county-popup-dismiss");
+    getGridlyMapInstance()?.closePopup?.();
     gridlyActiveCountyTransitionGeneration += 1;
     if (options.preservePersistedAwareness !== true) gridlyClearStaleAwarenessAreaForCountyContext(normalized, "active-county-change");
     gridlyCrossingInventoryCountyId = null;
@@ -53523,7 +53563,36 @@ function initMap() {
     : "";
   const satelliteLayer = L.layerGroup([satelliteImageryLayer]);
   let activeSatelliteLabelsLayer = null;
-  if (arcgisStaticBasemapApiKey) {
+  const nativeConsumerLabels = window.Capacitor?.isNativePlatform?.() === true && window.Capacitor.getPlatform() === "ios";
+  if (nativeConsumerLabels) {
+    let disposed = false;
+    map.once("unload", () => { disposed = true; });
+    import("./gridly-labels-config.mjs").then(async ({ mode, origin }) => {
+      if (!origin || disposed) return;
+      let layer;
+      if (mode === "owner") {
+        const { ownerLayer } = await import("./gridly-owner-mode.mjs");
+        if (disposed) return;
+        layer = ownerLayer(L, map, window.Capacitor, origin);
+      } else if (mode === "consumer") {
+        const [{ viewportLabels }, { nativeLabelsSession }] = await Promise.all([
+          import("./gridly-labels-viewport.mjs"), import("./gridly-labels-session.mjs")
+        ]);
+        if (disposed) return;
+        layer = viewportLabels(L, map, nativeLabelsSession(window.Capacitor, origin));
+      } else return;
+      activeSatelliteLabelsLayer = layer;
+      const sync = () => {
+        if (document.hidden || document.documentElement.classList.contains("gridly-paid-locked")) satelliteLayer.removeLayer(layer);
+        else if (!satelliteLayer.hasLayer(layer)) satelliteLayer.addLayer(layer);
+      };
+      const watch = new MutationObserver(sync);
+      watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      document.addEventListener("visibilitychange", sync);
+      map.once("unload", () => { watch.disconnect(); document.removeEventListener("visibilitychange", sync); satelliteLayer.removeLayer(layer); });
+      sync();
+    }).catch(() => {});
+  } else if (arcgisStaticBasemapApiKey) {
     const satelliteLabelsLayer = L.tileLayer(
       "https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token={arcgisStaticBasemapApiKey}",
       {
@@ -53583,8 +53652,8 @@ function initMap() {
       activeTileLayers: satelliteChildren.filter((layer) => layer === satelliteImageryLayer && satelliteLayer.hasLayer(layer)).length,
       activeReferenceLayers: satelliteChildren.filter((layer) => layer === activeSatelliteLabelsLayer && satelliteLayer.hasLayer(layer)).length,
       duplicateLogicalLayers: activeLogicalLayers.length > 1,
-      satelliteLabelStatus: !arcgisStaticBasemapApiKey ? "UNCONFIGURED" : satelliteLayer.hasLayer(activeSatelliteLabelsLayer) ? "ACTIVE" : "FAILED_CLOSED",
-      labelConfigured: Boolean(arcgisStaticBasemapApiKey),
+      satelliteLabelStatus: !(nativeConsumerLabels ? activeSatelliteLabelsLayer : arcgisStaticBasemapApiKey) ? "UNCONFIGURED" : satelliteLayer.hasLayer(activeSatelliteLabelsLayer) ? "ACTIVE" : "FAILED_CLOSED",
+      labelConfigured: Boolean(nativeConsumerLabels ? activeSatelliteLabelsLayer : arcgisStaticBasemapApiKey),
       labelLayerCreated: Boolean(activeSatelliteLabelsLayer),
       labelTileAttempted: activeSatelliteLabelsLayer?.gridlyLabelDiagnostic?.attempted === true,
       labelTileResult: activeSatelliteLabelsLayer?.gridlyLabelDiagnostic?.result || "NOT_CREATED",
@@ -62062,6 +62131,8 @@ function renderCrossings(reason = "unspecified", options = {}) {
 
     marker.__gridlyV921MarkerSignature = gridlyV921MarkerSignature(crossing, report);
     marker.__gridlyRepresentedCrossingIds = representedIds(crossing);
+    const markerContext = { countyId: activeCountyId, revision: gridlyCrossingInventoryRevision, transition: gridlyActiveCountyTransitionGeneration, clustered: clusterCount > 1 };
+    marker.__gridlyReconcileAcceptedCrossing = () => gridlyReconcileAcceptedCrossingMarker(crossing, marker, renderCrossingMarkersFromList, markerContext);
     gridlyV921RenderPipelineState.markerReuse.created += 1;
     gridlyV921RenderPipelineState.markerReuse.popupContentDeferred += 1;
     gridlyV921RenderPipelineState.markerReuse.listenerAttachments += 2;
@@ -94959,6 +95030,7 @@ async function createSharedReport(crossing, reportType, confidence, buttonEl = n
     if (localCrossingRows[0]) {
       activeReports = [localCrossingRows[0], ...activeReports.filter((report) => report.crossingId !== localCrossingRows[0].crossingId)];
       gridlyRegisterAcceptedLocalCrossingReport(localCrossingRows[0], row.crossing_id);
+      if (reportType === "cleared") await gridlyPaintAcceptedCrossingClear(row.crossing_id);
       gridlyCaptureCrossingHistoryEvent(localCrossingRows[0], { sourceReports: [localCrossingRows[0], ...(Array.isArray(activeReports) ? activeReports : [])] });
       gridlyRecordReportSubmissionOwnershipAccepted(localCrossingRows[0], "crossing");
     }
@@ -116717,7 +116789,8 @@ function getConsolidatedIncidents() {
         crossingId: incident.crossingId,
         crossingName: incident.crossingName,
         reports: sorted,
-        count: sorted.length,
+        count: String(incident.crossingId || "").startsWith("hazard-")
+          ? sorted.length : getGridlyCurrentCrossingConfirmationReports(sorted, incident.key).length,
         latestReport,
         newestMinutes: sorted.length ? Math.min(...sorted.map((r) => r.minutesAgo)) : 0,
         oldestMinutes: sorted.length ? Math.max(...sorted.map((r) => r.minutesAgo)) : 0

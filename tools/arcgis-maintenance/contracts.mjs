@@ -28,18 +28,18 @@ export function deriveIosMaintenanceInputs({project,recovery}) {
   const p=normalized(project),r=normalized(recovery);
   if(sha(p)!==PROJECT_SHA||sha(r)!==RECOVERY_SHA)fail('MAINTENANCE_IOS_BASELINE_DRIFT');
   if((p.match(/CURRENT_PROJECT_VERSION = 17;/g)||[]).length!==2||(p.match(/MARKETING_VERSION = 1\.0\.1;/g)||[]).length!==2)fail('MAINTENANCE_IOS_IDENTITY_INVALID');
-  return Object.freeze({project:p.replaceAll('CURRENT_PROJECT_VERSION = 17;','CURRENT_PROJECT_VERSION = 18;').replaceAll('MARKETING_VERSION = 1.0.1;','MARKETING_VERSION = 1.0.2;'),
-    recovery:once(r,'return ["14", "16", "17"].contains(buildNumber)','return ["14", "16", "17", "18"].contains(buildNumber)'),
-    build:'18',marketingVersion:'1.0.2',availability:'PROVISIONAL_NOT_RESERVED'});
+  return Object.freeze({project:p.replaceAll('CURRENT_PROJECT_VERSION = 17;','CURRENT_PROJECT_VERSION = 19;').replaceAll('MARKETING_VERSION = 1.0.1;','MARKETING_VERSION = 1.0.2;'),
+    recovery:once(r,'return ["14", "16", "17"].contains(buildNumber)','return ["14", "16", "17", "18", "19"].contains(buildNumber)'),
+    build:'19',marketingVersion:'1.0.2',availability:'PROVISIONAL_NOT_RESERVED'});
 }
 export function maintenanceIosIdentity({project,recovery,profile}) {
   if(profile!==PROFILE)fail('MAINTENANCE_PROFILE_REQUIRED');
   const p=normalized(project),r=normalized(recovery);
-  if((p.match(/CURRENT_PROJECT_VERSION = 18;/g)||[]).length!==2||(p.match(/MARKETING_VERSION = 1\.0\.2;/g)||[]).length!==2)fail('MAINTENANCE_IOS_IDENTITY_INVALID');
-  const releasedProject=p.replaceAll('CURRENT_PROJECT_VERSION = 18;','CURRENT_PROJECT_VERSION = 17;').replaceAll('MARKETING_VERSION = 1.0.2;','MARKETING_VERSION = 1.0.1;');
-  const releasedRecovery=once(r,'return ["14", "16", "17", "18"].contains(buildNumber)','return ["14", "16", "17"].contains(buildNumber)');
+  if((p.match(/CURRENT_PROJECT_VERSION = 19;/g)||[]).length!==2||(p.match(/MARKETING_VERSION = 1\.0\.2;/g)||[]).length!==2)fail('MAINTENANCE_IOS_IDENTITY_INVALID');
+  const releasedProject=p.replaceAll('CURRENT_PROJECT_VERSION = 19;','CURRENT_PROJECT_VERSION = 17;').replaceAll('MARKETING_VERSION = 1.0.2;','MARKETING_VERSION = 1.0.1;');
+  const releasedRecovery=once(r,'return ["14", "16", "17", "18", "19"].contains(buildNumber)','return ["14", "16", "17"].contains(buildNumber)');
   if(sha(releasedProject)!==PROJECT_SHA||sha(releasedRecovery)!==RECOVERY_SHA)fail('MAINTENANCE_IOS_BASELINE_DRIFT');
-  return Object.freeze({bundleIdentifier:'com.gridlygo.gridly',build:'18',marketingVersion:'1.0.2',maintenanceProfile:PROFILE,availability:'PROVISIONAL_NOT_RESERVED'});
+  return Object.freeze({bundleIdentifier:'com.gridlygo.gridly',build:'19',marketingVersion:'1.0.2',maintenanceProfile:PROFILE,availability:'PROVISIONAL_NOT_RESERVED'});
 }
 
 function provider(bytes) {

@@ -41,20 +41,15 @@ async function checkSource(platform, releaseCommit) {
   const fallback = manifest.fallback[platform];
   const head = git('rev-parse','HEAD').toString().trim();
   if (git('merge-base',fallback,'HEAD').toString().trim() !== fallback) reject('COMBINED_BASELINE_REJECTED');
-  const approved = manifest.approved[platform];
-  if (git('merge-base',approved,'HEAD').toString().trim() !== approved ||
-      git('diff','--name-only',approved,'--',...sourcePaths).length)
-    reject('COMBINED_APPROVED_SOURCE_MISMATCH');
-  if (releaseCommit !== undefined && (!/^[a-f0-9]{40}$/.test(releaseCommit) || head !== releaseCommit ||
-      git('status','--porcelain','--untracked-files=all').length ||
-      git('diff','--name-only','-z',approved,'HEAD').toString().split('\0').filter(Boolean)
-        .some(path => ![manifestPath,combinedTool,...releaseTooling[platform]].includes(path))))
-    reject('COMBINED_RELEASE_SOURCE_REJECTED');
-  const changes = [
-    git('diff','--name-only','-z',fallback,'--'), git('ls-files','-z','--others','--exclude-standard')
-  ].flatMap(output => output.toString().split('\0').filter(Boolean));
-  const allowed = new Set([...sourcePaths,...tooling,...releaseTooling[platform]]);
-  if (changes.some(path => !allowed.has(path))) reject('COMBINED_UNRELATED_SOURCE_CHANGE');
+  if(platform!=='ios') reject('BUILD19_IOS_ONLY');
+  const reviewed=JSON.parse(await readFile(join(root,'tools/build19-inventory.json'),'utf8'));
+  const base='8cb40f70fc29bcfb441245751b667790b0e9e6b2';
+  if(git('merge-base',base,'HEAD').toString().trim()!==base ||
+    (releaseCommit!==undefined && head!==releaseCommit) || git('status','--porcelain','--untracked-files=all').length)
+    reject('BUILD19_SOURCE_IDENTITY');
+  const paths=git('diff','--name-only','-z',base,'HEAD').toString().split('\0').filter(Boolean);
+  if(paths.some(p=>p!=='tools/build19-inventory.json' && !Object.hasOwn(reviewed,p)))reject('BUILD19_SCOPE');
+  for(const [p,hash] of Object.entries(reviewed))if(digest(await readFile(join(root,p)))!==hash)reject('BUILD19_DIGEST');
   if (platform === 'ios' && digest(await readFile(join(root,iosPackageLock))) !== iosPackageLockSha256)
     reject('COMBINED_RELEASE_SOURCE_REJECTED');
   const source = new Map();
@@ -167,7 +162,7 @@ async function certify(platform, { privateRoot, candidateFile, originalFile, aab
   const www = join(root,'www');
   const legacy = JSON.parse(await readFile(reportFile,'utf8'));
   const expected = new Map(legacy.files.map(row => [row.path,row]));
-  if (expected.size !== 1007 || legacy.files.length !== expected.size) reject('COMBINED_BASE_STAGE_INVENTORY_MISMATCH');
+  if (expected.size !== 1012 || legacy.files.length !== expected.size) reject('COMBINED_BASE_STAGE_INVENTORY_MISMATCH');
 
   if (platform === 'android') {
     for (const [path,bytes] of await androidOverlay(www,source)) {
@@ -224,11 +219,11 @@ async function verifyReleaseStage(platform, commit, identityFile) {
       report.scope !== 'RELEASE' || report.platform !== platform || report.candidateGitSha !== commit ||
       report.maintenanceProfile !== PROFILE || report.googleLicenseTest !== false ||
       report.androidProduction !== (platform === 'android') || report.sourceGitState?.trackedDirty !== false ||
-      report.sourceGitState?.trackedDiffSha256 !== digest('') || report.files.length !== 1007 ||
+      report.sourceGitState?.trackedDiffSha256 !== digest('') || report.files.length !== 1012 ||
       report.bundleDigest !== bundleDigest(report.files))
     reject('COMBINED_RELEASE_IDENTITY_REJECTED');
   const expected = new Map(report.files.map(row => [row.path,row]));
-  if (expected.size !== 1007 || expected.get('js/app.js')?.sha256 !== manifest.sourceSha256['js/app.js'] ||
+  if (expected.size !== 1012 || expected.get('js/app.js')?.sha256 !== manifest.sourceSha256['js/app.js'] ||
       report.runtimeConfig?.path !== config || expected.get(config)?.sha256 !== report.runtimeConfig.sha256 ||
       expected.get(config)?.bytes !== report.runtimeConfig.bytes)
     reject('COMBINED_RELEASE_IDENTITY_REJECTED');
