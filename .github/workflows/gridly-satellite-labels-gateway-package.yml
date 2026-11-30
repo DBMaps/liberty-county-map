@@ -1,0 +1,62 @@
+name: Gridly Satellite Labels Gateway Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact reviewed commit at the pilot review branch tip
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'DBMaps/liberty-county-map' &&
+      github.actor == 'DBMaps' && github.triggering_actor == 'DBMaps' &&
+      github.ref == 'refs/heads/codex/gridly-satellite-labels-gateway-pilot' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.source_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      CANDIDATE: prototypes/ios-arcgis-labels-authorization-candidate
+      SOURCE_SHA: ${{ inputs.source_sha }}
+    steps:
+      - name: Verify requested revision
+        run: |
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$SOURCE_SHA" == "$GITHUB_SHA" ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install locked dependencies and package
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$CANDIDATE/evidence/stage4h/package"
+          python3 "$CANDIDATE/evidence/stage4h/build-package.py" --output "$RUNNER_TEMP/review-package"
+      - name: Verify extracted startup and record provenance
+        run: |
+          out="$RUNNER_TEMP/review-package"
+          zip="$out/gridly-labels-stage4i-review-package.zip"
+          python3 -m zipfile -e "$zip" "$RUNNER_TEMP/extracted"
+          node --import "./$CANDIDATE/evidence/stage4f/package/tests/no-network.mjs" \
+            "$CANDIDATE/evidence/stage4i/tests/packaged-entry.mjs" "$RUNNER_TEMP/extracted"
+          (cd "$out" && sha256sum gridly-labels-stage4i-review-package.zip > ZIP-SHA256.txt)
+          openssl dgst -sha256 -binary "$zip" | openssl base64 -A > "$out/AWS-CodeSha256.txt"
+          printf '\n' >> "$out/AWS-CodeSha256.txt"
+          printf '%s\n' "$SOURCE_SHA" > "$out/SOURCE-SHA.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gridly-satellite-labels-gateway-${{ github.sha }}
+          path: ${{ runner.temp }}/review-package/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src gridly-label: https://tile.openstreetmap.org https://server.arcgisonline.com; script-src 'self'; style-src 'unsafe-inline'"><title>Gridly labels pilot</title>
+<style>body{font:1rem system-ui;margin:1rem}#viewport{position:relative;width:min(100%,512px);aspect-ratio:1}img{position:absolute;inset:0;width:100%;height:100%}button{padding:.6rem}</style>
+<button id="standard">Standard</button> <button id="satellite">Satellite</button> <button id="request" disabled>Request one labels tile</button>
+<div id="viewport"><img id="base" alt="Selected basemap"><img id="labels" alt=""></div>
+<p id="credits">ATTRIBUTION_TEXT</p><p>Standard map © OpenStreetMap contributors.</p><script defer src="./one-tile.js"></script></html>

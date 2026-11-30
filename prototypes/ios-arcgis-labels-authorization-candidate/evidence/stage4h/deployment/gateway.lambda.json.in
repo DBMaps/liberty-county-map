@@ -1,0 +1,12 @@
+{
+  "FunctionName": "gridly-labels-gateway",
+  "Runtime": "nodejs24.x",
+  "Architectures": ["x86_64"],
+  "Handler": "prototypes/ios-arcgis-labels-authorization-candidate/evidence/stage4h/package/entry.gatewayHandler",
+  "Role": "OWNER_APPROVED_EXISTING_EXECUTION_ROLE_ARN_REQUIRED",
+  "Timeout": 10,
+  "MemorySize": 256,
+  "Description": "Isolated fixed-path labels gateway; no production registry access; defaults disabled",
+  "VpcConfig": {"SubnetIds": ["OWNER_APPROVED_PRIVATE_SUBNET_REQUIRED"], "SecurityGroupIds": ["OWNER_APPROVED_RESTRICTED_EGRESS_GROUP_REQUIRED"]},
+  "Environment": {"Variables": {"GRIDLY_LABELS_PILOT_ENABLED": "false", "GRIDLY_LABELS_ESRI_ENABLED": "false"}}
+}

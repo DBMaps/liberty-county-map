@@ -1,0 +1,13 @@
+{
+  "name": "gridly-labels-first-party-integration",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ssm": "3.1181.0",
+    "postgres": "3.4.8"
+  }
+}

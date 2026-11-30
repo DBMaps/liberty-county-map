@@ -1,0 +1,12 @@
+{
+  "appleVerifierSha256": "90f5d9b7262b4a2034d9d1e5d8fe1a416dc9fc6c4f3265208b79c6c97aaf4a62",
+  "appleSdkVersion": "3.1.0",
+  "certifiedCommit": "c924d27adb26bcf9986025d82406562db536cc28",
+  "deployedSourceIdentity": "Apple Edge v33 retrieved read-only; selected App Attest/RPC/MAC adapter modules match certified references; AWS alias/ZIP identity remains unverified",
+  "appleVerifierPath": "tools/apple-store-verifier-node/verifier.mjs",
+  "deployedEdgeVersion": 33,
+  "deployedEdgeBundleSha256": "48ea0d0c6fafef57680760e0afc1c0de999fd32377605b92d3bbe21e2363f8d8",
+  "normalizeAppleFunctionSha256": "4844e66ad7d7d74406ef4f002488c020223756631e9a93df888c61bcf69cbf96",
+  "normalizeAppleFunctionMatches": true,
+  "fullEdgeBundleMatchesCertifiedReference": false
+}

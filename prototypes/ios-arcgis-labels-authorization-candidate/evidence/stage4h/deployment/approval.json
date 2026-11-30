@@ -1,0 +1,23 @@
+{
+  "enabled": false,
+  "sourceProvenanceVerified": false,
+  "authorizedUntil": null,
+  "apple": {
+    "functionVersion": null,
+    "alias": "production",
+    "codeSha256": null,
+    "verifierSourceSha256": null,
+    "sdkVersion": "3.1.0",
+    "nodeMajor": 24,
+    "url": null
+  },
+  "isolatedGatewayProjectRef": null,
+  "esri": {
+    "staticTilesPrivilegeVerified": false,
+    "paidNativeRelayApproved": false,
+    "attributionVerified": false,
+    "credentialItemId": null
+  },
+  "firstLiveMaximumAuthorityRequests": 2,
+  "firstLiveMaximumTileDispatches": 1
+}
