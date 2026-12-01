@@ -40,7 +40,7 @@ concurrency:
 jobs:
   build-and-transfer:
     if: github.repository == 'DBMaps/liberty-county-map' && github.actor == 'DBMaps' && github.event_name == 'workflow_dispatch' && inputs.upload_to_app_store_connect == true && inputs.authorize_gridly_internal_automatic_distribution == true && github.run_attempt == 1 && startsWith(github.ref, 'refs/tags/gridly-apple-delivery-20-')
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 90
     # Owner-configured environment restricted to the reviewed delivery tag.
     environment: gridly-ios-delivery
@@ -99,7 +99,7 @@ jobs:
           test "$(git -C control rev-parse HEAD)" = "$REVIEWED_CONTROL_COMMIT"
           test "$(git -C control cat-file -t "$GITHUB_REF")" = tag
           test "$(git -C control rev-parse "$GITHUB_REF^{commit}")" = "$REVIEWED_CONTROL_COMMIT"
-          previous_control=a229b689982b8a183f4e6a29f53f9d0b3d431f72
+          previous_control=3851a83a96df16a573e2d98c81e6945e403867c3
           test "$(git -C control show -s --format=%P HEAD)" = "$previous_control"
           test "$(git -C candidate show -s --format=%P "$APPLICATION_SHA")" = "b4ff3edb5402fbd8b41b4a2f0fced582768772ab"
           git -C candidate merge-base --is-ancestor 8cb40f70fc29bcfb441245751b667790b0e9e6b2 "$APPLICATION_SHA"
