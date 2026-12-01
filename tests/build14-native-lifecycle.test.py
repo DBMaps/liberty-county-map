@@ -25,7 +25,7 @@ check("reviewed Builds14/16/17/18/19/20 share the recovery contract") {
     }
 }
 check("unsupported, missing, malformed versions and foreign apps fail closed") {
-    let unsupported: [String?] = [nil, "", "12", "13", "15", "20", "019", "140", "016", "16.0", "16\n"]
+    let unsupported: [String?] = [nil, "", "12", "13", "15", "21", "019", "140", "016", "16.0", "16\n"]
     for build in unsupported {
         assert(!GridlyLegacyRecoveryCompatibility.supports(bundleIdentifier: "com.gridlygo.gridly", buildNumber: build))
     }
