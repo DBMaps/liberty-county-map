@@ -45,7 +45,7 @@ jobs:
     # Owner-configured environment restricted to the reviewed delivery tag.
     environment: gridly-ios-delivery
     env:
-      APPLICATION_SHA: 'b4ff3edb5402fbd8b41b4a2f0fced582768772ab'
+      APPLICATION_SHA: '05fbcedc46b511e91180c00b59baa82545d0b841'
       STAGING_REPAIR_SOURCE_SHA: 'c191cef94e3468dfcdca5e4566ae82604f3605a6'
       APPROVED_CONSUMER_SOURCE_SHA: '79750810f8ff7ebf1ba8ed4b125c97a13a6ae90c'
       VOLUME_REPAIR_SOURCE_SHA: '1d76da123a24d5850db4d29aae70f83074cae74d'
@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: b4ff3edb5402fbd8b41b4a2f0fced582768772ab
+          ref: 05fbcedc46b511e91180c00b59baa82545d0b841
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -99,9 +99,9 @@ jobs:
           test "$(git -C control rev-parse HEAD)" = "$REVIEWED_CONTROL_COMMIT"
           test "$(git -C control cat-file -t "$GITHUB_REF")" = tag
           test "$(git -C control rev-parse "$GITHUB_REF^{commit}")" = "$REVIEWED_CONTROL_COMMIT"
-          previous_control=341aebbff2a3fa44b420d96427cc6e4552fc8807
+          previous_control=a229b689982b8a183f4e6a29f53f9d0b3d431f72
           test "$(git -C control show -s --format=%P HEAD)" = "$previous_control"
-          test "$(git -C candidate show -s --format=%P "$APPLICATION_SHA")" = "19eebce580a6a27436d0b26bc13272368160c0c4"
+          test "$(git -C candidate show -s --format=%P "$APPLICATION_SHA")" = "b4ff3edb5402fbd8b41b4a2f0fced582768772ab"
           git -C candidate merge-base --is-ancestor 8cb40f70fc29bcfb441245751b667790b0e9e6b2 "$APPLICATION_SHA"
           test "$(git -C control diff --name-only "$previous_control" HEAD)" = .github/workflows/gridly-apple-build-9.yml
           control_state="$(git -C control status --porcelain --untracked-files=normal)"
@@ -484,7 +484,7 @@ jobs:
           import sys
           import time
 
-          APP = "b4ff3edb5402fbd8b41b4a2f0fced582768772ab"
+          APP = "05fbcedc46b511e91180c00b59baa82545d0b841"
           CERT = "1264FCB7434D20490824D05F959D90D3825EA45C"
           PROFILE = "c0398bd6-9b5e-4935-82e7-40d117a4ccdc"
 
