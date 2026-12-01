@@ -1,7 +1,8 @@
 """Pure source/identity tests; no Swift compilation, signing, archive or store API."""
+import os
 import unittest,subprocess,sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(os.environ.get("GRIDLY_TEST_APPLICATION_ROOT", Path(__file__).resolve().parents[2])).resolve()
 sys.path.insert(0,str(ROOT/'tools'))
 import apple_native_parity as parity
 import apple_acceptance_build_only as build
@@ -15,21 +16,23 @@ class AppleMaintenance(unittest.TestCase):
         self.assertEqual(parity.approved_recovery_source(LEGACY),RELEASED)
         build.require_maintenance_identity('17','1.0.1')
         build.require_recovery_build(RELEASED,'17')
-        for number in ['15','18','19','017','17.0','',None]:
+        for number in ['15','18','20','017','17.0','',None]:
             with self.assertRaises(AssertionError):build.require_recovery_build(RELEASED,number)
         with self.assertRaises(AssertionError):build.require_maintenance_identity('18','1.0.2')
 
-    def test_build18_requires_exact_opt_in_identity_and_recovery_derivative(self):
+    def test_build19_requires_exact_opt_in_identity_and_recovery_derivative(self):
         profile=parity.MAINTENANCE_PROFILE
         future=parity.approved_recovery_source(LEGACY,profile)
         self.assertEqual((ROOT/'ios/App/App/GridlyBridgeViewController.swift').read_text(encoding='utf-8'),future)
-        self.assertEqual(future.replace('["14", "16", "17", "18"]','["14", "16", "17"]'),RELEASED)
-        build.require_maintenance_identity('18','1.0.2',profile)
-        build.require_recovery_build(future,'18',profile)
-        self.assertEqual(parity.expected_app_identity('18','1.0.2',profile),{'CFBundleIdentifier':'com.gridlygo.gridly','CFBundleVersion':'18','CFBundleShortVersionString':'1.0.2','UIDeviceFamily':[1]})
-        for number,version in [('17','1.0.1'),('18','1.0.1'),('19','1.0.2'),('018','1.0.2'),('18','9.0.0')]:
+        shipped=frozen('8cb40f70fc29bcfb441245751b667790b0e9e6b2','ios/App/App/GridlyBridgeViewController.swift')
+        self.assertEqual(future.replace('["14", "16", "17", "18", "19", "20"]','["14", "16", "17", "18"]'),shipped)
+        self.assertEqual(shipped.replace('["14", "16", "17", "18"]','["14", "16", "17"]'),RELEASED)
+        build.require_maintenance_identity('20','1.0.2',profile)
+        build.require_recovery_build(future,'20',profile)
+        self.assertEqual(parity.expected_app_identity('20','1.0.2',profile),{'CFBundleIdentifier':'com.gridlygo.gridly','CFBundleVersion':'20','CFBundleShortVersionString':'1.0.2','UIDeviceFamily':[1]})
+        for number,version in [('17','1.0.1'),('20','1.0.1'),('18','1.0.2'),('020','1.0.2'),('20','9.0.0')]:
             with self.subTest(number=number,version=version),self.assertRaises(AssertionError):build.require_maintenance_identity(number,version,profile)
-        for source,number,p in [(RELEASED,'18',profile),(future,'17',profile),(future,'18',None),(future,'18','wrong'),(future.replace('GridlyLegacyRecoveryCompatibility.supports','false && GridlyLegacyRecoveryCompatibility.supports'),'18',profile)]:
+        for source,number,p in [(shipped,'20',profile),(RELEASED,'20',profile),(future,'18',profile),(future,'17',profile),(future,'20',None),(future,'20','wrong'),(future.replace('GridlyLegacyRecoveryCompatibility.supports','false && GridlyLegacyRecoveryCompatibility.supports'),'20',profile)]:
             with self.assertRaises(AssertionError):build.require_recovery_build(source,number,p)
 
     def test_profile_does_not_change_signing_or_protective_archive_checks(self):

@@ -41,15 +41,17 @@ async function checkSource(platform, releaseCommit) {
   const fallback = manifest.fallback[platform];
   const head = git('rev-parse','HEAD').toString().trim();
   if (git('merge-base',fallback,'HEAD').toString().trim() !== fallback) reject('COMBINED_BASELINE_REJECTED');
-  if(platform!=='ios') reject('BUILD19_IOS_ONLY');
-  const reviewed=JSON.parse(await readFile(join(root,'tools/build19-inventory.json'),'utf8'));
-  const base='8cb40f70fc29bcfb441245751b667790b0e9e6b2';
+  if(platform!=='ios') reject('CONSUMER20_IOS_ONLY');
+  const reviewed=JSON.parse(await readFile(join(root,'tools/ordinary-ios20-inventory.json'),'utf8'));
+  const base='a6a29c47fc57a30d59a3f16159f79808889b484c';
   if(git('merge-base',base,'HEAD').toString().trim()!==base ||
     (releaseCommit!==undefined && head!==releaseCommit) || git('status','--porcelain','--untracked-files=all').length)
-    reject('BUILD19_SOURCE_IDENTITY');
+    reject('CONSUMER20_SOURCE_IDENTITY');
   const paths=git('diff','--name-only','-z',base,'HEAD').toString().split('\0').filter(Boolean);
-  if(paths.some(p=>p!=='tools/build19-inventory.json' && !Object.hasOwn(reviewed,p)))reject('BUILD19_SCOPE');
-  for(const [p,hash] of Object.entries(reviewed))if(digest(await readFile(join(root,p)))!==hash)reject('BUILD19_DIGEST');
+  const removed=['js/gridly-owner-mode.mjs','js/gridly-owner-tile.mjs'];
+  for(const p of removed) if(git('ls-files','--',p).length)reject('CONSUMER20_OWNER_MODULE_PRESENT');
+  if(paths.some(p=>!removed.includes(p) && p!=='tools/ordinary-ios20-inventory.json' && !Object.hasOwn(reviewed,p)))reject('CONSUMER20_SCOPE');
+  for(const [p,hash] of Object.entries(reviewed))if(digest(await readFile(join(root,p)))!==hash)reject('CONSUMER20_DIGEST');
   if (platform === 'ios' && digest(await readFile(join(root,iosPackageLock))) !== iosPackageLockSha256)
     reject('COMBINED_RELEASE_SOURCE_REJECTED');
   const source = new Map();
@@ -162,7 +164,7 @@ async function certify(platform, { privateRoot, candidateFile, originalFile, aab
   const www = join(root,'www');
   const legacy = JSON.parse(await readFile(reportFile,'utf8'));
   const expected = new Map(legacy.files.map(row => [row.path,row]));
-  if (expected.size !== 1012 || legacy.files.length !== expected.size) reject('COMBINED_BASE_STAGE_INVENTORY_MISMATCH');
+  if (expected.size !== 1010 || legacy.files.length !== expected.size) reject('COMBINED_BASE_STAGE_INVENTORY_MISMATCH');
 
   if (platform === 'android') {
     for (const [path,bytes] of await androidOverlay(www,source)) {
@@ -219,11 +221,11 @@ async function verifyReleaseStage(platform, commit, identityFile) {
       report.scope !== 'RELEASE' || report.platform !== platform || report.candidateGitSha !== commit ||
       report.maintenanceProfile !== PROFILE || report.googleLicenseTest !== false ||
       report.androidProduction !== (platform === 'android') || report.sourceGitState?.trackedDirty !== false ||
-      report.sourceGitState?.trackedDiffSha256 !== digest('') || report.files.length !== 1012 ||
+      report.sourceGitState?.trackedDiffSha256 !== digest('') || report.files.length !== 1010 ||
       report.bundleDigest !== bundleDigest(report.files))
     reject('COMBINED_RELEASE_IDENTITY_REJECTED');
   const expected = new Map(report.files.map(row => [row.path,row]));
-  if (expected.size !== 1012 || expected.get('js/app.js')?.sha256 !== manifest.sourceSha256['js/app.js'] ||
+  if (expected.size !== 1010 || expected.get('js/app.js')?.sha256 !== manifest.sourceSha256['js/app.js'] ||
       report.runtimeConfig?.path !== config || expected.get(config)?.sha256 !== report.runtimeConfig.sha256 ||
       expected.get(config)?.bytes !== report.runtimeConfig.bytes)
     reject('COMBINED_RELEASE_IDENTITY_REJECTED');

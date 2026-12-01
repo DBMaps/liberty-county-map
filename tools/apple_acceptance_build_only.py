@@ -40,7 +40,7 @@ def require_recovery_build(source, build_number, maintenance_profile=None):
 
 def require_maintenance_identity(build_number, marketing_version, maintenance_profile=None):
     if maintenance_profile is not None:
-        assert maintenance_profile == MAINTENANCE_PROFILE and build_number == "19" and marketing_version == "1.0.2", "MAINTENANCE_IDENTITY_INVALID"
+        assert maintenance_profile == MAINTENANCE_PROFILE and build_number == "20" and marketing_version == "1.0.2", "MAINTENANCE_IDENTITY_INVALID"
         return
     assert build_number == "17", "only prepared emergency Build17 is permitted; no held Build16 rebuild"
     assert marketing_version == MARKETING_VERSION, "only reviewed maintenance marketing version 1.0.1 is permitted"
@@ -116,7 +116,7 @@ def attest(root, app, ipa, identity, build_number, source_commit, marketing_vers
     assert manifest["sourceGitState"]["trackedDiffSha256"] == hashlib.sha256(b"").hexdigest()
     assert manifest.get("androidProduction", False) is False
     records = manifest["files"]
-    assert len(records) == 1012 and len({r["path"] for r in records}) == 1012
+    assert len(records) == 1010 and len({r["path"] for r in records}) == 1010
     expected = expected_app_identity(build_number, marketing_version, maintenance_profile)
     with zipfile.ZipFile(ipa) as archive:
         if combined:

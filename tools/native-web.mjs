@@ -22,7 +22,7 @@ export const runtimePolicy = Object.freeze({
     'index.html', 'manifest.json', 'service-worker.js', 'consumer-script-manifest.json', 'css/styles.css', 'css/gridly-paid-access.css', 'legal',
     // Paid admission precedes the protected stack; both store adapters use shared verification.
     'js/gridly-continuity.mjs', 'js/gridly-paid-onboarding.mjs', 'js/gridly-paid-access.mjs', 'js/gridly-paid-config.mjs', 'js/gridly-entitlement-public-key.mjs', 'js/gridly-sandbox-entitlement-public-key.mjs', 'js/gridly-native-verification-binding.mjs', 'js/gridly-native-attested-invoke.mjs', 'js/gridly-native-edge-transport.mjs', 'js/gridly-paid-ui.mjs', 'js/gridly-paid-startup.mjs',
-    'js/gridly-labels-session.mjs', 'js/gridly-labels-viewport.mjs', 'js/gridly-labels-config.mjs', 'js/gridly-owner-mode.mjs', 'js/gridly-owner-tile.mjs',
+    'js/gridly-labels-session.mjs', 'js/gridly-labels-viewport.mjs', 'js/gridly-labels-config.mjs',
     'js/gridly-apple-storekit.mjs', 'js/gridly-google-play-billing.mjs',
     'js/gridly-entitlement.mjs', 'js/gridly-store-verification.mjs', 'js/gridly-google-review-proof.mjs', 'js/gridly-google-review-access.mjs',
     'assets/UI', 'assets/desktop-gate', 'assets/icons', 'assets/markers', 'assets/onboarding',

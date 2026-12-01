@@ -53563,24 +53563,18 @@ function initMap() {
     : "";
   const satelliteLayer = L.layerGroup([satelliteImageryLayer]);
   let activeSatelliteLabelsLayer = null;
-  const nativeConsumerLabels = window.Capacitor?.isNativePlatform?.() === true && window.Capacitor.getPlatform() === "ios";
+  const nativeConsumerLabels = window.Capacitor?.isNativePlatform?.() === true && ["ios","android"].includes(window.Capacitor.getPlatform());
   if (nativeConsumerLabels) {
     let disposed = false;
     map.once("unload", () => { disposed = true; });
-    import("./gridly-labels-config.mjs").then(async ({ mode, origin }) => {
+    import("./gridly-labels-config.mjs").then(async ({ mode, origin, googleEnvironment }) => {
       if (!origin || disposed) return;
-      let layer;
-      if (mode === "owner") {
-        const { ownerLayer } = await import("./gridly-owner-mode.mjs");
-        if (disposed) return;
-        layer = ownerLayer(L, map, window.Capacitor, origin);
-      } else if (mode === "consumer") {
-        const [{ viewportLabels }, { nativeLabelsSession }] = await Promise.all([
-          import("./gridly-labels-viewport.mjs"), import("./gridly-labels-session.mjs")
-        ]);
-        if (disposed) return;
-        layer = viewportLabels(L, map, nativeLabelsSession(window.Capacitor, origin));
-      } else return;
+      if (mode !== "consumer") return;
+      const [{ viewportLabels }, { nativeLabelsSession }] = await Promise.all([
+        import("./gridly-labels-viewport.mjs"), import("./gridly-labels-session.mjs")
+      ]);
+      if (disposed) return;
+      const layer = viewportLabels(L, map, nativeLabelsSession(window.Capacitor, origin, googleEnvironment));
       activeSatelliteLabelsLayer = layer;
       const sync = () => {
         if (document.hidden || document.documentElement.classList.contains("gridly-paid-locked")) satelliteLayer.removeLayer(layer);
