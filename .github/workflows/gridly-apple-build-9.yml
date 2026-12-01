@@ -45,7 +45,7 @@ jobs:
     # Owner-configured environment restricted to the reviewed delivery tag.
     environment: gridly-ios-delivery
     env:
-      APPLICATION_SHA: '19eebce580a6a27436d0b26bc13272368160c0c4'
+      APPLICATION_SHA: 'b4ff3edb5402fbd8b41b4a2f0fced582768772ab'
       STAGING_REPAIR_SOURCE_SHA: 'c191cef94e3468dfcdca5e4566ae82604f3605a6'
       APPROVED_CONSUMER_SOURCE_SHA: '79750810f8ff7ebf1ba8ed4b125c97a13a6ae90c'
       VOLUME_REPAIR_SOURCE_SHA: '1d76da123a24d5850db4d29aae70f83074cae74d'
@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 19eebce580a6a27436d0b26bc13272368160c0c4
+          ref: b4ff3edb5402fbd8b41b4a2f0fced582768772ab
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -99,9 +99,9 @@ jobs:
           test "$(git -C control rev-parse HEAD)" = "$REVIEWED_CONTROL_COMMIT"
           test "$(git -C control cat-file -t "$GITHUB_REF")" = tag
           test "$(git -C control rev-parse "$GITHUB_REF^{commit}")" = "$REVIEWED_CONTROL_COMMIT"
-          previous_control=3142a757d4491162916f9d6680c9f8426f3c70e9
+          previous_control=341aebbff2a3fa44b420d96427cc6e4552fc8807
           test "$(git -C control show -s --format=%P HEAD)" = "$previous_control"
-          test "$(git -C candidate show -s --format=%P "$APPLICATION_SHA")" = "a6a29c47fc57a30d59a3f16159f79808889b484c"
+          test "$(git -C candidate show -s --format=%P "$APPLICATION_SHA")" = "19eebce580a6a27436d0b26bc13272368160c0c4"
           git -C candidate merge-base --is-ancestor 8cb40f70fc29bcfb441245751b667790b0e9e6b2 "$APPLICATION_SHA"
           test "$(git -C control diff --name-only "$previous_control" HEAD)" = .github/workflows/gridly-apple-build-9.yml
           control_state="$(git -C control status --porcelain --untracked-files=normal)"
@@ -110,7 +110,7 @@ jobs:
           candidate_state="$(git -C candidate status --porcelain --untracked-files=normal)"
           test -z "$candidate_state"
           python3 -B candidate/tools/apple_acceptance_build_only.py preflight --source candidate --source-commit "$APPLICATION_SHA" --build-number "$BUILD_NUMBER" --marketing-version 1.0.2 --maintenance-profile "$MAINTENANCE_PROFILE" --combined-release
-          node --input-type=module -e "import {mode,origin} from './candidate/js/gridly-labels-config.mjs'; if(mode!=='consumer'||origin!=='https://labels-stage.gridlygo.com') process.exit(1)"
+          node --input-type=module -e "import {mode,origin} from './candidate/js/gridly-labels-config.mjs'; if(mode!=='consumer'||origin!=='https://nhwhkbkludzkuyxmkkcj.supabase.co/functions/v1/gridly-labels-stage') process.exit(1)"
           test "$(uname -s)" = Darwin
           xcodebuild -version | grep -E '^Xcode 26([. ]|$)'
           swift --version >/dev/null
@@ -385,6 +385,7 @@ jobs:
           <plist version="1.0"><dict>
           <key>method</key><string>app-store-connect</string>
           <key>destination</key><string>export</string>
+          <key>testFlightInternalTestingOnly</key><true/>
           <key>manageAppVersionAndBuildNumber</key><false/>
           <key>uploadSymbols</key><false/>
           <key>signingStyle</key><string>manual</string>
@@ -483,7 +484,7 @@ jobs:
           import sys
           import time
 
-          APP = "19eebce580a6a27436d0b26bc13272368160c0c4"
+          APP = "b4ff3edb5402fbd8b41b4a2f0fced582768772ab"
           CERT = "1264FCB7434D20490824D05F959D90D3825EA45C"
           PROFILE = "c0398bd6-9b5e-4935-82e7-40d117a4ccdc"
 
