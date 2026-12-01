@@ -2,7 +2,7 @@
   "ios/App/App.xcodeproj/project.pbxproj": "078d1c565934c8ed7140069191acfc72eaba77be2815e20b4fe7e27cc7875970",
   "ios/App/App/GridlyBridgeViewController.swift": "d83cf4efa2a0864e5bb6547249f863e32a78fe78c0662a38bd7dc54259ba5dec",
   "js/app.js": "4249095588db95a00bb33f493c123bff07c1bad48b07e0e8cbcf2c927cb2bef3",
-  "js/gridly-labels-config.mjs": "b97cd28acaa0331833460413b34a537c68a21db298eff7ba75ee94703fa099a2",
+  "js/gridly-labels-config.mjs": "81ce73d6217a2ebb312f877ffac526fae0268620fe5600014319ce3fc363ec85",
   "js/gridly-labels-session.mjs": "5fc5ecd22e9cd5d192f4d00aa88cb9310a4186924ac2170eb53cfad518b23215",
   "tests/apple_acceptance_build_only_test.py": "570373dba9e323e4c9fa67f939a5e2f6f99d88ad4da455f3eacaf24c84e0943d",
   "tests/arcgis-maintenance/test_apple_maintenance.py": "5469cb90fb9a8df3f6273513523879d6d74067b6fb883c440fb1d3f3455d5ce7",
