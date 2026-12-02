@@ -1,0 +1,17 @@
+{
+  "applicationSource": "a51bb81b9bdf7c1deba50fc2db7f3a8a878517f5",
+  "combinedDiffSha256": "9a8067e035acd497f0ae9d9a1154c7640dfe432a945564a7124585b15c7b9d1c",
+  "manifestSha256": "1a99767aafb218632261bce2c58f5be0f8877d7e9d21df965f483c83ecd62438",
+  "metadataSha256": "abe35001933997fdd02bce4400f2e12e4a4b3857f4fb370b7fed689c124c0724",
+  "overlaidFileSha256": {
+    "index.html": "88bb9c4950d07f9ea542a1be4086fc9d98b24ba59f56294dcd4ba639da1dc07d",
+    "ios/App/App.xcodeproj/project.pbxproj": "f64d324fed11fdf0d084da95fbd71cad224a1c6fccbc9b3cefb20903ef00ad63",
+    "ios/App/App/GridlyBridgeViewController.swift": "5e98c527a866b5769c658c3ad5cd0c999d6291ffd15c3176ff6ea411dc9d3c90",
+    "js/app.js": "dc27422c8d66e87574bee38edd5706e9eb31d01f983866b1a51ee408e9100336",
+    "tests/build13-native-pending-recovery.test.cjs": "7247db71b872e86ba81b678c9d7d1e1e97708fc6a2afaec557a1ceeca1b0233a",
+    "tests/build14-native-lifecycle.test.py": "34edc59126c2c9d4fb1a8f74b80fefce543713c4482c8acb36f7f5a86fc0be77"
+  },
+  "parts": 33,
+  "standardOnlySha256": "2ad30cbdae72ebefb5eb6d11de28c61b26ec865a819a503673ed351a27bd8f59",
+  "transferSha256": "b0a7f8597229ee6fa60da367f4ee228e25dec3932d3b0a98dcab0061f6e0ca79"
+}
